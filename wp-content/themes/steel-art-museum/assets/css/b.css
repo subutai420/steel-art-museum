@@ -305,7 +305,7 @@ html{scroll-padding-top:96px}
 /* Vánoční vzhled akce (WooCommerce → Akce → Vzhled na webu) */
 .b-deal--xmas{background-color:#96151B;background-image:radial-gradient(circle,rgba(255,255,255,.34) 1.3px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.2) 1px,transparent 1.5px),linear-gradient(90deg,#7C0F15,#A8191F 50%,#7C0F15);background-size:44px 30px,28px 22px,auto;background-position:0 4px,13px 15px,0 0;color:#fff;border-bottom:2px solid #E7C56A}
 .b-deal--xmas .b-deal-tag{background:#0D4630;color:#FFE9A8;border:1px solid rgba(255,233,168,.45)}
-.b-deal--xmas .b-deal-tag::before,.top-promo--xmas b::before,.b-promo--xmas::before{content:"F384";margin-right:6px}
+.b-deal--xmas .b-deal-tag::before,.top-promo--xmas b::before,.b-promo--xmas::before{content:"\1F384";margin-right:6px}
 .b-deal--xmas .b-deal-text{text-shadow:0 1px 2px rgba(60,0,0,.55)}
 .b-deal--xmas .b-deal-count{opacity:1;color:#FFE9A8}
 .b-deal--xmas .b-deal-cta{color:#FFE08A}
