@@ -131,7 +131,13 @@ final class SAM_Promo {
 			'label_en'  => 'Special offer: every second ticket free',
 			'banner_cs' => '',
 			'banner_en' => '',
+			'style'     => '',
 		);
+	}
+
+	/** Vzhled akce na webu: '' (běžný, zlatý) nebo 'xmas' (vánoční). */
+	public static function style() {
+		return 'xmas' === ( self::settings()['style'] ?? '' ) ? 'xmas' : '';
 	}
 
 	public static function settings() {
@@ -231,6 +237,9 @@ final class SAM_Promo {
 		if ( 'percent' === $p['type'] ) {
 			$pct = rtrim( rtrim( number_format( $p['percent'], 2, '.', '' ), '0' ), '.' );
 			return $en ? sprintf( '%s %% off all tickets in your order.', $pct ) : sprintf( 'Sleva %s %% platí na všechny vstupenky v objednávce.', $pct );
+		}
+		if ( 2 === $p['nth'] && 'xmas' === self::style() ) {
+			return $en ? 'Every second ticket in your order is free, always the cheapest ones. Tickets arrive by e-mail, so they make an easy Christmas gift.' : 'Zdarma je každá druhá vstupenka v objednávce, vždy ty nejlevnější. Vstupenky přijdou e-mailem, stačí je vytisknout a dát pod stromeček.';
 		}
 		if ( 2 === $p['nth'] ) {
 			return $en ? 'Every second ticket in your order is free, always the cheapest ones.' : 'Zdarma je každá druhá vstupenka v objednávce, vždy ty nejlevnější.';
@@ -424,7 +433,13 @@ final class SAM_Promo {
 					<tr><th>Text na webu</th><td>
 						<input type="text" class="large-text" name="banner_cs" value="<?php echo esc_attr( $s['banner_cs'] ); ?>"> CZ<br>
 						<input type="text" class="large-text" name="banner_en" value="<?php echo esc_attr( $s['banner_en'] ); ?>"> EN
-						<p class="description">Štítek u kalkulačky na úvodní stránce. Prázdné = název slevy.</p>
+						<p class="description">Pruh nahoře a štítek u kalkulačky. Část před dvojtečkou se zobrazí jako štítek. Prázdné = název slevy.</p>
+					</td></tr>
+					<tr><th>Vzhled na webu</th><td>
+						<select name="style">
+							<option value="" <?php selected( '', self::style() ); ?>>Běžný (zlatý)</option>
+							<option value="xmas" <?php selected( 'xmas', self::style() ); ?>>Vánoční (červený se sněhem)</option>
+						</select>
 					</td></tr>
 				</table>
 				<?php submit_button( 'Uložit akci' ); ?>
@@ -471,6 +486,7 @@ final class SAM_Promo {
 				'label_en'  => sanitize_text_field( $p['label_en'] ?? '' ),
 				'banner_cs' => sanitize_text_field( $p['banner_cs'] ?? '' ),
 				'banner_en' => sanitize_text_field( $p['banner_en'] ?? '' ),
+				'style'     => 'xmas' === ( $p['style'] ?? '' ) ? 'xmas' : '',
 			)
 		);
 		do_action( 'sam_promo_saved' );

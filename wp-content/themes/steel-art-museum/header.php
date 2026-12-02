@@ -10,6 +10,7 @@ $sam_google  = $sam_sources['google'] ?? null;
 $sam_tix_url = is_front_page() ? '#vstupenky' : sam_home_url( 'vstupenky' );
 // Akce z modulu WooCommerce → Akce: „Black Friday do 30. 11.: každá druhá vstupenka zdarma“ → štítek + text.
 $sam_promo = function_exists( 'sam_promo_active' ) && sam_promo_active() ? (string) sam_promo_banner( $sam_lang ) : '';
+$sam_promo_mod  = $sam_promo && function_exists( 'sam_promo_style' ) && sam_promo_style() ? sam_promo_style() : '';
 $sam_promo_tag  = '';
 $sam_promo_text = $sam_promo;
 if ( false !== strpos( $sam_promo, ':' ) ) {
@@ -26,7 +27,7 @@ if ( false !== strpos( $sam_promo, ':' ) ) {
 <?php wp_body_open(); ?>
 <a class="skip" href="#obsah"><?php echo esc_html( sam_t( 'skip' ) ); ?></a>
 <?php if ( $sam_promo ) : ?>
-<div class="b-deal" data-promo-end="<?php echo esc_attr( sam_promo_end_iso() ); ?>">
+<div class="b-deal<?php echo $sam_promo_mod ? ' b-deal--' . esc_attr( $sam_promo_mod ) : ''; ?>" data-promo-end="<?php echo esc_attr( sam_promo_end_iso() ); ?>">
 	<a class="b-deal-link" href="<?php echo esc_url( $sam_tix_url ); ?>">
 		<?php if ( $sam_promo_tag ) : ?><span class="b-deal-tag"><?php echo esc_html( $sam_promo_tag ); ?></span><?php endif; ?>
 		<span class="b-deal-text"><?php echo esc_html( $sam_promo_text ); ?></span>
@@ -63,7 +64,7 @@ if ( false !== strpos( $sam_promo, ':' ) ) {
 		?>
 	</nav>
 	<?php if ( $sam_promo ) : ?>
-	<a class="top-promo" href="<?php echo esc_url( $sam_tix_url ); ?>"><?php if ( $sam_promo_tag ) : ?><b><?php echo esc_html( $sam_promo_tag ); ?></b> <?php endif; ?><span><?php echo esc_html( $sam_promo_text ); ?></span></a>
+	<a class="top-promo<?php echo $sam_promo_mod ? ' top-promo--' . esc_attr( $sam_promo_mod ) : ''; ?>" href="<?php echo esc_url( $sam_tix_url ); ?>"><?php if ( $sam_promo_tag ) : ?><b><?php echo esc_html( $sam_promo_tag ); ?></b> <?php endif; ?><span><?php echo esc_html( $sam_promo_text ); ?></span></a>
 	<?php endif; ?>
 	<?php sam_lang_switch( 'top-lang' ); ?>
 	<a class="b-btn b-btn--light top-cta" href="<?php echo esc_url( $sam_tix_url ); ?>"><?php echo esc_html( sam_t( 'b_tickets' ) ); ?></a>

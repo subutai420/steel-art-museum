@@ -301,3 +301,15 @@ html{scroll-padding-top:96px}
 @media (max-width:1000px){.b-car-track{grid-auto-columns:calc((100% - 16px) / 2)}}
 @media (max-width:760px){.b-car-track{grid-auto-columns:85%;margin:0 calc(var(--gut) * -1);padding-left:var(--gut);padding-right:var(--gut);scroll-padding:0 var(--gut)}.b-car-dots{display:none}}
 @media (prefers-reduced-motion:reduce){.b-car-track{scroll-behavior:auto}}
+
+/* Vánoční vzhled akce (WooCommerce → Akce → Vzhled na webu) */
+.b-deal--xmas{background-color:#96151B;background-image:radial-gradient(circle,rgba(255,255,255,.34) 1.3px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.2) 1px,transparent 1.5px),linear-gradient(90deg,#7C0F15,#A8191F 50%,#7C0F15);background-size:44px 30px,28px 22px,auto;background-position:0 4px,13px 15px,0 0;color:#fff;border-bottom:2px solid #E7C56A}
+.b-deal--xmas .b-deal-tag{background:#0D4630;color:#FFE9A8;border:1px solid rgba(255,233,168,.45)}
+.b-deal--xmas .b-deal-tag::before,.top-promo--xmas b::before,.b-promo--xmas::before{content:"F384";margin-right:6px}
+.b-deal--xmas .b-deal-text{text-shadow:0 1px 2px rgba(60,0,0,.55)}
+.b-deal--xmas .b-deal-count{opacity:1;color:#FFE9A8}
+.b-deal--xmas .b-deal-cta{color:#FFE08A}
+.top-promo--xmas{background:#96151B;color:#fff}
+.top-promo--xmas b{color:#FFE08A}
+.top-promo--xmas:hover{background:#B01C22}
+.b-promo--xmas{background:#96151B;color:#fff;box-shadow:inset 0 0 0 1px rgba(231,197,106,.7)}

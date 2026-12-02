@@ -36,6 +36,11 @@ function sam_promo_banner( $lang ) {
 	return class_exists( 'SAM_Promo' ) ? SAM_Promo::text( 'banner', $lang ) : '';
 }
 
+/** Vzhled akce: '' nebo 'xmas'. */
+function sam_promo_style() {
+	return class_exists( 'SAM_Promo' ) ? SAM_Promo::style() : '';
+}
+
 function sam_promo_note( $lang ) {
 	return class_exists( 'SAM_Promo' ) ? SAM_Promo::note( $lang ) : '';
 }
