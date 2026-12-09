@@ -7,7 +7,11 @@ final class SAM_Tickets_Admin {
 	private $service;
 	private $legacy;
 
-	public function __construct( SAM_Tickets_Repository $repository, SAM_Tickets_Service $service, SAM_Tickets_Legacy $legacy ) {
+	/** @var SAM_Tickets_Documents|null */
+	private $documents;
+
+	public function __construct( SAM_Tickets_Repository $repository, SAM_Tickets_Service $service, SAM_Tickets_Legacy $legacy, $documents = null ) {
+		$this->documents = $documents;
 		$this->repository = $repository;
 		$this->service    = $service;
 		$this->legacy     = $legacy;
@@ -24,6 +28,7 @@ final class SAM_Tickets_Admin {
 		add_action( 'admin_post_sam_tickets_send_report', array( $this, 'handle_send_report' ) );
 		add_action( 'admin_post_sam_tickets_import_legacy', array( $this, 'handle_import_legacy' ) );
 		add_action( 'admin_notices', array( $this, 'validity_notice' ) );
+		add_action( 'woocommerce_admin_order_data_after_order_details', array( $this, 'render_order_ticket_download' ) );
 		add_filter( 'login_redirect', array( $this, 'cashier_login_redirect' ), 99, 3 );
 		add_filter( 'woocommerce_login_redirect', array( $this, 'cashier_woocommerce_login_redirect' ), 99, 2 );
 		add_filter( 'woocommerce_prevent_admin_access', array( $this, 'allow_cashier_admin_access' ), 99 );
@@ -213,10 +218,10 @@ final class SAM_Tickets_Admin {
 				<button class="button">Hledat</button>
 			</form>
 			<table class="widefat striped" style="margin-top:16px;clear:both">
-				<thead><tr><th>ID</th><th>Objednávka</th><th>E-mail</th><th>Jazyk / měna</th><th>Stav množství</th><th>Platnost do</th><th>Zdroj</th><th>Stav</th></tr></thead>
+				<thead><tr><th>ID</th><th>Objednávka</th><th>E-mail</th><th>Jazyk / měna</th><th>Stav množství</th><th>Platnost do</th><th>Zdroj</th><th>Stav</th><th>PDF</th></tr></thead>
 				<tbody>
 				<?php if ( ! $rows ) : ?>
-					<tr><td colspan="8"><?php echo $search || $status ? 'Nic nenalezeno.' : 'Zatím nebyla vytvořena žádná vstupenka.'; ?></td></tr>
+					<tr><td colspan="9"><?php echo $search || $status ? 'Nic nenalezeno.' : 'Zatím nebyla vytvořena žádná vstupenka.'; ?></td></tr>
 				<?php else : foreach ( $rows as $row ) :
 					$order          = $row->order_id ? wc_get_order( $row->order_id ) : null;
 					$order_edit_url = $order instanceof WC_Order ? $order->get_edit_order_url() : '';
@@ -231,6 +236,7 @@ final class SAM_Tickets_Admin {
 						<td><?php echo esc_html( get_date_from_gmt( $row->valid_until, 'j. n. Y' ) ); ?></td>
 						<td><?php echo esc_html( $this->source_label( $row->source ) ); ?></td>
 						<td><?php echo wp_kses_post( $this->status_badge( $row->valid_until < current_time( 'mysql', true ) && in_array( $row->status, array( 'valid', 'partially_redeemed' ), true ) ? 'expired' : $row->status ) ); ?></td>
+						<td><?php echo $this->pdf_link( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
 					</tr>
 				<?php endforeach; endif; ?>
 				</tbody>
@@ -639,6 +645,33 @@ final class SAM_Tickets_Admin {
 
 		wp_safe_redirect( add_query_arg( array( 'created' => absint( $result ), 'emailed' => $emailed ), admin_url( 'admin.php?page=sam-tickets' ) ) );
 		exit;
+	}
+
+	/** Odkaz na PDF vstupenky pro administraci. Zneplatněná vstupenka se nenabízí. */
+	private function pdf_link( $ticket, $class = '' ) {
+		if ( ! $this->documents || ! $ticket || ! $ticket->order_id || 'void' === $ticket->status ) {
+			return '—';
+		}
+		return '<a href="' . esc_url( $this->documents->download_url( $ticket ) ) . '"' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>Stáhnout PDF</a>';
+	}
+
+	/** Detail objednávky ve WooCommerce: tlačítko pro stažení vstupenky, třeba k přeposlání zákazníkovi. */
+	public function render_order_ticket_download( $order ) {
+		if ( ! $order instanceof WC_Order || ! $this->documents || ! current_user_can( 'edit_shop_orders' ) ) {
+			return;
+		}
+		$ticket = $this->repository->find_by_order_id( $order->get_id() );
+		if ( ! $ticket ) {
+			return;
+		}
+		echo '<p class="form-field form-field-wide sam-order-ticket"><label>Vstupenka #' . esc_html( $ticket->id ) . ':</label>';
+		if ( 'void' === $ticket->status ) {
+			echo 'Zneplatněná, PDF se nenabízí.';
+		} else {
+			echo $this->pdf_link( $ticket, 'button' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo ' <span class="description">platí do ' . esc_html( get_date_from_gmt( $ticket->valid_until, 'j. n. Y' ) ) . '</span>';
+		}
+		echo '</p>';
 	}
 
 	private function guard() {

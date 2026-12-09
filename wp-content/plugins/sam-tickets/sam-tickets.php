@@ -82,6 +82,6 @@ add_action(
 
 		// Vždy, nejen v administraci: přesměrování pokladní po přihlášení (wp-login.php, Můj účet)
 		// a skrytá horní lišta na webu. Ostatní háčky třídy se mimo administraci nespustí.
-		( new SAM_Tickets_Admin( $repository, $service, $legacy ) )->register_hooks();
+		( new SAM_Tickets_Admin( $repository, $service, $legacy, $documents ) )->register_hooks();
 	}
 );
