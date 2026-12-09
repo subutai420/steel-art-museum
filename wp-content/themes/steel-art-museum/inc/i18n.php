@@ -15,6 +15,14 @@ function sam_t( $key, ...$args ) {
 	static $texts = null;
 	if ( null === $texts ) {
 		$texts = array_replace_recursive( sam_texts(), function_exists( 'sam_texts_b' ) ? sam_texts_b() : array() );
+		// Vánoce 2026: běžná otevírací doba, jen 24. 12. se zavírá v 16:00. Po Štědrém dnu se texty samy vrátí
+		// (statickou cache stránek smaže konec vánoční akce 24. 12. ve 23:59, viz SAM_Promo::schedule_purge).
+		if ( time() < strtotime( '2026-12-24 16:00:00 Europe/Prague' ) ) {
+			$texts['cs']['b_open']        = 'Denně 10:00–21:00, i o Vánocích · 24. 12. do 16:00';
+			$texts['en']['b_open']        = 'Daily 10 am–9 pm, Christmas included · 24 Dec until 4 pm';
+			$texts['cs']['visit_hours_p'] = 'Včetně svátků. O Vánocích máme otevřeno jako obvykle, jen na Štědrý den 24. 12. od 10:00 do 16:00.';
+			$texts['en']['visit_hours_p'] = 'Holidays included. Over Christmas we keep our usual hours, except Christmas Eve (24 Dec): 10 am–4 pm.';
+		}
 	}
 	$lang = sam_lang();
 	$text = $texts[ $lang ][ $key ] ?? $texts['cs'][ $key ] ?? $key;
